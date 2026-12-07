@@ -23,3 +23,19 @@ if (!Blob.prototype.text) {
     configurable: true,
   });
 }
+// jsdom 31 implements URL.createObjectURL/revokeObjectURL against its own Blob
+// internals, but vitest's jsdom environment exposes Node's Blob to test code,
+// so renderToImage's URL.createObjectURL(blob) throws
+// "Cannot read properties of undefined (reading '_buffer')".
+// Stub both methods unconditionally (a typeof guard does NOT work — under
+// vitest the method exists (jsdom's own) yet still throws on Node's Blob).
+Object.defineProperty(URL, 'createObjectURL', {
+  value: () => 'blob:mock-object-url',
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  value: () => {},
+  writable: true,
+  configurable: true,
+});
